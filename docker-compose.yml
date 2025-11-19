@@ -25,7 +25,7 @@ services:
     environment:
       POSTGRES_USER: kafka_user
       POSTGRES_PASSWORD: kafka_password
-      POSTGRES_DB: iot_db  # 改名为 iot_db
+      POSTGRES_DB: iot_db  
     ports:
       - "5432:5432"
     volumes:

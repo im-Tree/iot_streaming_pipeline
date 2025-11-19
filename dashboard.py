@@ -6,14 +6,12 @@ from sqlalchemy import create_engine, text
 
 st.set_page_config(page_title="IIoT Sensor Monitor", layout="wide")
 
-# 数据库连接
 DATABASE_URL = "postgresql://kafka_user:kafka_password@localhost:5432/iot_db"
 engine = create_engine(DATABASE_URL)
 
 st.title("🏭 Industrial IoT Real-Time Monitor")
 st.markdown("Monitoring live sensor feeds with **Sequential Anomaly Detection**")
 
-# 占位符
 metrics_placeholder = st.empty()
 chart_placeholder = st.empty()
 alert_placeholder = st.empty()
@@ -50,12 +48,10 @@ while True:
 
         # 3. Charts (Comparison of Raw vs Rolling Avg)
         with chart_placeholder.container():
-            # 温度趋势图
             fig = px.line(df, x='timestamp', y=['temperature', 'rolling_avg_temp'], 
                           color='sensor_id', title="Real-Time Temperature & Moving Average")
             st.plotly_chart(fig, use_container_width=True)
             
-            # 散点图显示异常点
             anomalies = df[df['is_anomaly'] == True]
             if not anomalies.empty:
                 st.subheader("Detected Anomalies Log")

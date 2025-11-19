@@ -5,7 +5,6 @@ from collections import deque
 from kafka import KafkaConsumer
 
 # === BONUS: Advanced Sequential Modeling Logic ===
-# 我们为每台机器维护一个滑动窗口来检测序列异常
 WINDOW_SIZE = 20
 history_buffer = {
     "Machine_A": deque(maxlen=WINDOW_SIZE),
@@ -15,14 +14,13 @@ history_buffer = {
 
 def detect_anomaly_z_score(sensor_id, current_value):
     """
-    基于序列历史计算 Z-Score (标准分数)。
+    calculate z-score based anomaly detection.
     """
     buffer = history_buffer.get(sensor_id)
     if len(buffer) < 5: 
         buffer.append(current_value)
         return False, 0.0
 
-    # 强制转换为 Python 原生 float，防止 psycopg2 报错
     mean = float(np.mean(buffer))
     std_dev = float(np.std(buffer))
     
@@ -32,9 +30,7 @@ def detect_anomaly_z_score(sensor_id, current_value):
         z_score = (current_value - mean) / std_dev
     
     buffer.append(current_value)
-    
-    # === 修复点在这里 ===
-    # 使用 bool() 强制将 numpy.bool_ 转换为 Python 原生 bool
+
     is_anomaly = bool(abs(z_score) > 3)
     
     return is_anomaly, round(mean, 2)
@@ -59,7 +55,6 @@ def run_processor():
     conn.autocommit = True
     cur = conn.cursor()
 
-    # 创建表 (增加了 anomaly_detected 和 rolling_avg 字段)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS sensor_data (
             id SERIAL PRIMARY KEY,
@@ -79,13 +74,11 @@ def run_processor():
         sensor_id = data["sensor_id"]
         temp = data["temperature"]
 
-        # === 执行序列建模与分析 ===
         is_anomaly, rolling_avg = detect_anomaly_z_score(sensor_id, temp)
         
         if is_anomaly:
             print(f" >>> ANOMALY DETECTED on {sensor_id}: Temp {temp} (Avg {rolling_avg})")
 
-        # 写入数据库
         cur.execute("""
             INSERT INTO sensor_data 
             (sensor_id, temperature, vibration, original_status, timestamp, rolling_avg_temp, is_anomaly)

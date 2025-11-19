@@ -10,19 +10,19 @@ SENSOR_IDS = ["Machine_A", "Machine_B", "Machine_C"]
 
 def generate_sensor_reading(step):
     """
-    生成带有物理特性的合成数据。
-    使用正弦波模拟每日温度循环，加上随机噪声。
+    Generate synthetic data with physical properties.
+    Use sine waves to simulate daily temperature cycles, plus random noise.
     """
     sensor_id = random.choice(SENSOR_IDS)
     
-    # 基础波形 (模拟正常运行波动)
+    # simulate temperature as a sine wave plus noise
     base_temp = 60 + 20 * np.sin(step / 10.0) 
     noise = random.uniform(-2, 2)
     
-    # 模拟异常注入 (10% 的概率发生过热或剧烈震动)
+    # simulate anomaly injection (10% chance of overheating or severe vibration)
     is_anomaly_event = random.random() < 0.10
     if is_anomaly_event:
-        spike = random.uniform(20, 50) # 突然的温度飙升
+        spike = random.uniform(20, 50) # sudden temperature spike
         temperature = base_temp + noise + spike
         status = "CRITICAL"
     else:
@@ -53,7 +53,7 @@ def run_producer():
             print(f" [Producer] Sent: {data['sensor_id']} | Temp: {data['temperature']} | Status: {data['status']}")
             
             step += 1
-            time.sleep(1) # 每秒产生一条数据
+            time.sleep(1) # simulate real-time data every second
     except KeyboardInterrupt:
         producer.close()
 
